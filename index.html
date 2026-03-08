@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TVET Student Photo & Signature Capture (Static Version)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* style.css - Consolidated Enhanced CSS */
+        :root {
+            --primary: #3498db;
+            --primary-dark: #2980b9;
+            --secondary: #2ecc71;
+            --secondary-dark: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .app-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .app-header h1 i {
+            margin-right: 10px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            background: var(--light);
+            border-bottom: 1px solid #ddd;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            position: relative;
+            opacity: 0.5;
+            transition: var(--transition);
+        }
+
+        .step.active {
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        .step::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            right: -50%;
+            height: 2px;
+            background: #ddd;
+            z-index: 1;
+        }
+
+        .step:last-child::after {
+            display: none;
+        }
+
+        .step.active::after {
+            background: var(--primary);
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        .step.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        /* Cards */
+        .filters-card, .student-card, .capture-card {
+            background: white;
+            margin: 20px;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid #e1e8ed;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .card-header h2, .card-header h3 {
+            color: var(--dark);
+            font-size: 1.3rem;
+        }
+
+        .card-header h2 i, .card-header h3 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        /* Filters */
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-select {
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-select:disabled {
+            background-color: #f8f9fa;
+            color: var(--gray);
+            cursor: not-allowed;
+        }
+
+        .filter-loading {
+            color: var(--primary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Student Details */
+        .student-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .student-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .student-detail-label {
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .student-detail-value {
+            color: var(--dark);
+            font-size: 1rem;
+        }
+
+        /* Badges */
+        .completion-badges {
+            display: flex;
+            gap: 10px;
+        }
+
+        .badge {
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge.complete {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .badge.incomplete {
+            background: var(--light);
+            color: var(--gray);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--gray), #7f8c8d);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #e67e22);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .btn-large {
+            padding: 18px 30px;
+            font-size: 18px;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Capture Actions */
+        .capture-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            color: var(--dark);
+        }
+
+        .loading-spinner i {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast.success {
+            border-left-color: var(--secondary);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast i {
+            font-size: 1.2rem;
+        }
+
+        .toast.success i {
+            color: var(--secondary);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        .toast.warning i {
+            color: var(--warning);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .toast-message {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--gray);
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: var(--border-radius);
+            width: 95%;
+            max-width: 800px;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e1e8ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: var(--dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            color: var(--gray);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        /* Camera Styles */
+        .camera-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            height: 60vh;
+            min-height: 400px;
+        }
+
+        #video, #photoCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        .camera-overlay-enhanced {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .focus-ring {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .focus-ring.active {
+            opacity: 1;
+            transform: scale(1);
+            animation: focusPulse 1s ease-in-out;
+        }
+
+        @keyframes focusPulse {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .grid-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .grid-lines.visible {
+            opacity: 0.3;
+        }
+
+        .grid-line {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .grid-line.horizontal {
+            width: 100%;
+            height: 1px;
+            left: 0;
+        }
+
+        .grid-line.horizontal:nth-child(1) {
+            top: 33.33%;
+        }
+
+        .grid-line.horizontal:nth-child(2) {
+            top: 66.66%;
+        }
+
+        .grid-line.vertical {
+            width: 1px;
+            height: 100%;
+            top: 0;
+        }
+
+        .grid-line.vertical:nth-child(3) {
+            left: 33.33%;
+        }
+
+        .grid-line.vertical:nth-child(4) {
+            left: 66.66%;
+        }
+
+        .enhanced-camera-controls {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .camera-control-top {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            pointer-events: all;
+        }
+
+        .camera-control-bottom {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            pointer-events: all;
+        }
+
+        .btn-camera-control {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-camera-control:hover {
+            background: rgba(0, 0, 0, 0.7);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: scale(1.1);
+        }
+
+        .btn-camera-control.active {
+            background: rgba(52, 152, 219, 0.7);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .btn-zoom-out, .btn-zoom-in {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-zoom-out:hover, .btn-zoom-in:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .zoom-level {
+            color: white;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .camera-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .capture-button {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            transition: var(--transition);
+        }
+
+        .capture-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+        }
+
+        .capture-button::before {
+            content: '';
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        /* Signature Pad Styles */
+        .signature-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            background: #fafafa;
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        .signature-container.drawing-active {
+            border-color: #3498db;
+            background: #f8f9fa;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        #signatureCanvas {
+            display: block;
+            cursor: crosshair;
+            background: white;
+            width: 100% !important;
+            height: 100% !important;
+            touch-action: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            border-radius: 8px;
+        }
+
+        #signatureCanvas:active {
+            cursor: grabbing;
+        }
+
+        .signature-instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #95a5a6;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .signature-container.drawing-active .signature-instructions {
+            opacity: 0;
+        }
+
+        .signature-instructions i {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: block;
+            opacity: 0.7;
+        }
+
+        .signature-instructions p {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .signature-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .signature-preview {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .signature-preview img {
+            max-width: 200px;
+            max-height: 100px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        /* Preview Images */
+        .preview-img {
+            max-width: 200px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Backup Section */
+        .backup-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            text-align: center;
+            margin: 20px;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        #backupBtn {
+            font-size: 1.1rem;
+            padding: 14px 28px;
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+        }
+
+        #backupBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        #backupBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #backupStatus {
+            margin-top: 10px;
+            color: #27ae60;
+            font-weight: 600;
+            min-height: 24px;
+        }
+
+        /* Student Search Styles */
+        .student-search-container {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .search-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .search-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .search-help {
+            font-size: 0.8rem;
+            color: #6c757d;
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .search-input-group {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .student-search-input {
+            width: 100%;
+            padding: 12px 45px 12px 45px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .student-search-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            color: #6c757d;
+            z-index: 2;
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .clear-search-btn:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            margin-top: 5px;
+        }
+
+        .search-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f8f9fa;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .search-result-item:hover {
+            background: #f8f9fa;
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-search-info {
+            flex: 1;
+        }
+
+        .student-search-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .student-search-details {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .student-code, .student-admission {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .student-search-status {
+            display: flex;
+            gap: 8px;
+        }
+
+        .status-complete {
+            color: #27ae60;
+        }
+
+        .status-pending {
+            color: #e74c3c;
+        }
+
+        .search-no-results {
+            padding: 30px 20px;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .search-no-results i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #bdc3c7;
+        }
+
+        .search-suggestion {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            color: #95a5a6;
+        }
+
+        .search-stats {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6c757d;
+            padding-top: 10px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .match-count {
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        .total-count {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 8px;
+            }
+            
+            .app-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+            
+            .progress-steps {
+                padding: 15px 10px;
+            }
+            
+            .step-label {
+                font-size: 0.7rem;
+            }
+            
+            .filters {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters-card, .student-card, .capture-card {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .capture-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-stats {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+            
+            .modal-content {
+                margin: 5% auto;
+                width: 98%;
+            }
+            
+            .camera-controls {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .toast-container {
+                left: 10px;
+                right: 10px;
+                top: 10px;
+            }
+            
+            .toast {
+                min-width: auto;
+            }
+            
+            .camera-control-top {
+                padding: 0 15px;
+                top: 15px;
+            }
+            
+            .btn-camera-control {
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+            
+            .zoom-controls {
+                padding: 8px 15px;
+                gap: 10px;
+            }
+            
+            .btn-zoom-out, .btn-zoom-in {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .signature-container {
+                margin-bottom: 15px;
+                height: 250px;
+            }
+            
+            .signature-instructions i {
+                font-size: 2.5rem;
+            }
+            
+            .signature-instructions p {
+                font-size: 1rem;
+            }
+            
+            .camera-container {
+                height: 50vh;
+                min-height: 300px;
+            }
+            
+            .student-search-container {
+                padding: 15px;
+                margin: 10px 0;
+            }
+            
+            .search-header {
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+            }
+            
+            .student-search-details {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .search-results {
+                max-height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .app-header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .step-number {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+            
+            .btn-large {
+                padding: 15px 20px;
+                font-size: 16px;
+            }
+        }
+
+        /* Always show camera switch button */
+        .enhanced-camera-controls .btn-switch-camera {
+            display: inline-flex !important;
+            opacity: 0.5;
+            pointer-events: none;
+            cursor: not-allowed;
+            transition: opacity 0.3s ease;
+        }
+
+        .enhanced-camera-controls .btn-switch-camera.enabled {
+            opacity: 1;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .btn-camera-control {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .btn-camera-control:disabled {
+            opacity: 0.5 !important;
+            cursor: not-allowed !important;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Stats -->
+        <header class="app-header">
+            <h1><i class="fas fa-camera"></i> Student Photo & Signature Capture</h1>
+            <div class="stats">
+                <span class="stat-item">
+                    <i class="fas fa-camera"></i>
+                    <span id="photosCount">0</span> Photos
+                </span>
+                <span class="stat-item">
+                    <i class="fas fa-signature"></i>
+                    <span id="signaturesCount">0</span> Signatures
+                </span>
+            </div>
+        </header>
+
+        <!-- Progress Indicator -->
+        <div class="progress-steps">
+            <div class="step active" data-step="1">
+                <span class="step-number">1</span>
+                <span class="step-label">Select Center</span>
+            </div>
+            <div class="step" data-step="2">
+                <span class="step-number">2</span>
+                <span class="step-label">Select Skill</span>
+            </div>
+            <div class="step" data-step="3">
+                <span class="step-number">3</span>
+                <span class="step-label">Select Student</span>
+            </div>
+            <div class="step" data-step="4">
+                <span class="step-number">4</span>
+                <span class="step-label">Capture Data</span>
+            </div>
+        </div>
+        
+        <!-- Filters Section -->
+        <div class="filters-card">
+            <h2><i class="fas fa-filter"></i> Student Selection</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="centerSelect">
+                        <i class="fas fa-building"></i> Training Center:
+                    </label>
+                    <select id="centerSelect" class="form-select">
+                        <option value="">Choose a Center...</option>
+                        <option value="1">Center Abuja North</option>
+                        <option value="2">Center Lagos Tech</option>
+                        <option value="3">Center Kano Skills</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="skillSelect">
+                        <i class="fas fa-tools"></i> Skill Program:
+                    </label>
+                    <select id="skillSelect" disabled class="form-select">
+                        <option value="">Select Center First</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="studentSelect">
+                        <i class="fas fa-user-graduate"></i> Student:
+                    </label>
+                    <select id="studentSelect" disabled class="form-select">
+                        <option value="">Select Skill First</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Student Search Container (will be populated by JS) -->
+        <div id="searchContainer"></div>
+        
+        <!-- Student Information Card -->
+        <div id="studentInfo" class="student-card" style="display: none;">
+            <div class="card-header">
+                <h3><i class="fas fa-user"></i> Student Information</h3>
+                <div class="completion-badges">
+                    <span id="photoBadge" class="badge incomplete">
+                        <i class="fas fa-camera"></i> Photo
+                    </span>
+                    <span id="signatureBadge" class="badge incomplete">
+                        <i class="fas fa-signature"></i> Signature
+                    </span>
+                </div>
+            </div>
+            <div id="studentDetails" class="student-details"></div>
+        </div>
+        
+        <!-- Capture Actions -->
+        <div class="capture-card" style="display: none;">
+            <h3><i class="fas fa-camera-retro"></i> Capture Actions</h3>
+            <div class="capture-actions">
+                <button id="capturePhotoBtn" class="btn btn-primary btn-large">
+                    <i class="fas fa-camera"></i> Capture Photo
+                </button>
+                <button id="captureSignatureBtn" class="btn btn-secondary btn-large">
+                    <i class="fas fa-signature"></i> Capture Signature
+                </button>
+            </div>
+            <div style="margin-top: 20px;">
+                <h4><i class="fas fa-image"></i> Photo Preview</h4>
+                <img id="photoPreview" class="preview-img hidden" alt="Photo Preview">
+                <h4><i class="fas fa-pen"></i> Signature Preview</h4>
+                <img id="signaturePreview" class="preview-img hidden" alt="Signature Preview">
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="stat-info">
+                    <span class="stat-number" id="totalStudents">0</span>
+                    <span class="stat-label">Total Students</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <div class="stat-info">
+                    <span class="stat-number" id="completedStudents">0</span>
+                    <span class="stat-label">Completed</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <div class="stat-info">
+                    <span class="stat-number" id="pendingStudents">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Backup Section -->
+        <div class="backup-section">
+            <button id="backupBtn" class="btn btn-info btn-large">
+                <i class="fas fa-download"></i> Download Captures
+            </button>
+            <p id="backupStatus"></p>
+        </div>
+
+        <!-- Photo Capture Modal -->
+        <div id="photoModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-camera"></i> Capture Student Photo</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="camera-container">
+                        <video id="video" autoplay playsinline></video>
+                        <canvas id="photoCanvas" style="display: none;"></canvas>
+                        <div class="camera-overlay-enhanced">
+                            <div class="focus-ring"></div>
+                            <div class="grid-lines">
+                                <div class="grid-line horizontal"></div>
+                                <div class="grid-line vertical"></div>
+                                <div class="grid-line horizontal"></div>
+                                <div class="grid-line vertical"></div>
+                            </div>
+                        </div>
+                        <div class="enhanced-camera-controls">
+                            <div class="camera-control-top">
+                                <button class="btn-camera-control btn-flash" data-action="toggle-flash" disabled>
+                                    <i class="fas fa-bolt"></i>
+                                </button>
+                                <button class="btn-camera-control btn-grid" data-action="toggle-grid">
+                                    <i class="fas fa-th"></i>
+                                </button>
+                                <button class="btn-camera-control btn-switch-camera" data-action="switch-camera">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <div class="camera-control-bottom">
+                                <div class="zoom-controls" style="display: none;">
+                                    <button class="btn-zoom-out" data-action="zoom-out">
+                                        <i class="fas fa-search-minus"></i>
+                                    </button>
+                                    <div class="zoom-level">1x</div>
+                                    <button class="btn-zoom-in" data-action="zoom-in">
+                                        <i class="fas fa-search-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="camera-controls">
+                        <button id="retakePhotoBtn" class="btn btn-warning" style="display: none;">
+                            <i class="fas fa-redo"></i> Retake
+                        </button>
+                        <div class="capture-button" id="takePhotoBtn"></div>
+                        <button id="savePhotoBtn" class="btn btn-success" style="display: none;">
+                            <i class="fas fa-save"></i> Save Photo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signature Capture Modal -->
+        <div id="signatureModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-signature"></i> Capture Signature</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">Please sign in the box below:</p>
+                    <div class="signature-container">
+                        <canvas id="signatureCanvas"></canvas>
+                        <div class="signature-instructions">
+                            <i class="fas fa-pen"></i>
+                            <p>Sign here</p>
+                        </div>
+                    </div>
+                    <div class="signature-controls">
+                        <button id="clearSignatureBtn" class="btn btn-secondary">
+                            <i class="fas fa-eraser"></i> Clear
+                        </button>
+                        <button id="saveSignatureBtn" class="btn btn-success">
+                            <i class="fas fa-save"></i> Save Signature
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View Student Modal -->
+        <div id="viewModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-user-check"></i> Student Complete</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="completion-message" style="text-align: center;">
+                        <i class="fas fa-check-circle fa-5x" style="color: var(--secondary);"></i>
+                        <h3>All Data Captured!</h3>
+                        <p>Photo and signature have been successfully captured for this student.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        // EnhancedSignaturePad Class
+        class EnhancedSignaturePad {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.isDrawing = false;
+                this.lastX = 0;
+                this.lastY = 0;
+                this.points = [];
+                this.smoothing = true;
+                this.dpr = window.devicePixelRatio || 1;
+                
+                this.initializeCanvas();
+                this.setupEventListeners();
+            }
+            
+            initializeCanvas() {
+                this.resizeCanvas();
+                
+                this.ctx.strokeStyle = '#000000';
+                this.ctx.lineWidth = 3;
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+            
+            resizeCanvas() {
+                const container = this.canvas.parentElement;
+                const rect = container.getBoundingClientRect();
+                
+                const displayWidth = Math.floor(rect.width);
+                const displayHeight = 300;
+                
+                this.canvas.style.width = displayWidth + 'px';
+                this.canvas.style.height = displayHeight + 'px';
+                
+                this.canvas.width = Math.floor(displayWidth * this.dpr);
+                this.canvas.height = Math.floor(displayHeight * this.dpr);
+                
+                this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+                this.ctx.scale(this.dpr, this.dpr);
+                
+                this.ctx.strokeStyle = '#000000';
+                this.ctx.lineWidth = 3;
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                this.ctx.fillStyle = '#ffffff';
+                
+                this.ctx.fillRect(0, 0, displayWidth, displayHeight);
+                this.redraw();
+            }
+            
+            setupEventListeners() {
+                this.canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
+                this.canvas.addEventListener('mousemove', (e) => this.draw(e));
+                this.canvas.addEventListener('mouseup', () => this.stopDrawing());
+                this.canvas.addEventListener('mouseout', () => this.stopDrawing());
+                
+                this.canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.startDrawing(e);
+                }, { passive: false });
+                
+                this.canvas.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    this.draw(e);
+                }, { passive: false });
+                
+                this.canvas.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.stopDrawing();
+                }, { passive: false });
+            }
+            
+            getCoordinates(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const scaleX = this.canvas.width / rect.width;
+                const scaleY = this.canvas.height / rect.height;
+                
+                if (e.touches) {
+                    return {
+                        x: (e.touches[0].clientX - rect.left) * scaleX / this.dpr,
+                        y: (e.touches[0].clientY - rect.top) * scaleY / this.dpr
+                    };
+                } else {
+                    return {
+                        x: (e.clientX - rect.left) * scaleX / this.dpr,
+                        y: (e.clientY - rect.top) * scaleY / this.dpr
+                    };
+                }
+            }
+            
+            startDrawing(e) {
+                this.isDrawing = true;
+                const pos = this.getCoordinates(e);
+                
+                this.lastX = pos.x;
+                this.lastY = pos.y;
+                
+                this.points = [{ x: this.lastX, y: this.lastY, timestamp: Date.now() }];
+                
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.lastX, this.lastY);
+                
+                this.canvas.style.cursor = 'crosshair';
+                this.canvas.parentElement.classList.add('drawing-active');
+            }
+            
+            draw(e) {
+                if (!this.isDrawing) return;
+                
+                const pos = this.getCoordinates(e);
+                const currentX = pos.x;
+                const currentY = pos.y;
+                
+                const velocity = this.calculateVelocity(currentX, currentY);
+                const lineWidth = this.calculateLineWidth(velocity);
+                
+                this.ctx.lineWidth = lineWidth;
+                
+                if (this.smoothing && this.points.length > 1) {
+                    const lastPoint = this.points[this.points.length - 1];
+                    const controlX = (lastPoint.x + currentX) / 2;
+                    const controlY = (lastPoint.y + currentY) / 2;
+                    
+                    this.ctx.quadraticCurveTo(
+                        lastPoint.x, lastPoint.y,
+                        controlX, controlY
+                    );
+                    this.ctx.stroke();
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(controlX, controlY);
+                } else {
+                    this.ctx.lineTo(currentX, currentY);
+                    this.ctx.stroke();
+                }
+                
+                this.points.push({ 
+                    x: currentX, 
+                    y: currentY, 
+                    timestamp: Date.now()
+                });
+                
+                if (this.points.length > 50) {
+                    this.points.shift();
+                }
+                
+                this.lastX = currentX;
+                this.lastY = currentY;
+            }
+            
+            calculateVelocity(x, y) {
+                if (this.points.length < 2) return 0;
+                
+                const lastPoint = this.points[this.points.length - 1];
+                const distance = Math.sqrt(Math.pow(x - lastPoint.x, 2) + Math.pow(y - lastPoint.y, 2));
+                const timeDelta = Date.now() - lastPoint.timestamp;
+                
+                return timeDelta > 0 ? distance / timeDelta : 0;
+            }
+            
+            calculateLineWidth(velocity) {
+                const baseWidth = 3;
+                const maxWidth = 8;
+                const minWidth = 1;
+                
+                let width = baseWidth - (velocity * 100);
+                return Math.max(minWidth, Math.min(maxWidth, width));
+            }
+            
+            stopDrawing() {
+                if (this.isDrawing) {
+                    this.isDrawing = false;
+                    this.ctx.closePath();
+                    this.points = [];
+                    
+                    this.canvas.style.cursor = 'crosshair';
+                    this.canvas.parentElement.classList.remove('drawing-active');
+                }
+            }
+            
+            clear() {
+                const displayWidth = parseInt(this.canvas.style.width);
+                const displayHeight = parseInt(this.canvas.style.height);
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.fillRect(0, 0, displayWidth, displayHeight);
+                this.points = [];
+            }
+            
+            redraw() {
+                if (this.points.length > 0) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.points[0].x, this.points[0].y);
+                    
+                    for (let i = 1; i < this.points.length; i++) {
+                        this.ctx.lineTo(this.points[i].x, this.points[i].y);
+                    }
+                    
+                    this.ctx.stroke();
+                }
+            }
+            
+            getSignatureData() {
+                return this.canvas.toDataURL('image/png');
+            }
+            
+            isEmpty() {
+                const tempCanvas = document.createElement('canvas');
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCanvas.width = this.canvas.width;
+                tempCanvas.height = this.canvas.height;
+                tempCtx.drawImage(this.canvas, 0, 0);
+                
+                const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+                const data = imageData.data;
+                
+                for (let i = 0; i < data.length; i += 4) {
+                    if (data[i] < 250 || data[i + 1] < 250 || data[i + 2] < 250) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        }
+
+        // Main App Class
+        class StudentCaptureApp {
+            constructor() {
+                this.currentStudent = null;
+                this.photoData = null;
+                this.signatureData = null;
+                this.isDrawing = false;
+                this.currentStream = null;
+                this.isProcessing = false;
+                this.enhancedSignature = null;
+                this.allStudents = [];
+                this.filteredStudents = [];
+                
+                this.isFrontCamera = false;
+                this.availableCameras = [];
+                this.flashMode = 'off';
+                this.zoomLevel = 1;
+                this.minZoom = 1;
+                this.maxZoom = 4;
+                this.gridVisible = false;
+
+                // Mock data
+                this.mockData = {
+                    1: {
+                        skills: [
+                            { id: 101, name: "Web Development" },
+                            { id: 102, name: "Electrical Installation" }
+                        ],
+                        students: [
+                            { id: 1001, name: "Aisha Mohammed", tvet: "TVET-001", admission: "ADM001" },
+                            { id: 1002, name: "Chinedu Okeke", tvet: "TVET-002", admission: "ADM002" }
+                        ]
+                    },
+                    2: {
+                        skills: [
+                            { id: 201, name: "Plumbing" },
+                            { id: 202, name: "Carpentry" }
+                        ],
+                        students: [
+                            { id: 2001, name: "Fatima Bello", tvet: "TVET-003", admission: "ADM003" },
+                            { id: 2002, name: "Emeka Nwosu", tvet: "TVET-004", admission: "ADM004" }
+                        ]
+                    },
+                    3: {
+                        skills: [
+                            { id: 301, name: "Tailoring" },
+                            { id: 302, name: "Welding" }
+                        ],
+                        students: [
+                            { id: 3001, name: "Hassan Yusuf", tvet: "TVET-005", admission: "ADM005" },
+                            { id: 3002, name: "Ngozi Eze", tvet: "TVET-006", admission: "ADM006" }
+                        ]
+                    }
+                };
+
+                this.initializeElements();
+                this.attachEventListeners();
+                this.initializeApp();
+            }
+
+            initializeElements() {
+                this.centerSelect = document.getElementById('centerSelect');
+                this.skillSelect = document.getElementById('skillSelect');
+                this.studentSelect = document.getElementById('studentSelect');
+                this.studentInfo = document.getElementById('studentInfo');
+                this.studentDetails = document.getElementById('studentDetails');
+                this.captureCard = document.querySelector('.capture-card');
+                this.searchContainer = document.getElementById('searchContainer');
+                this.loadingOverlay = document.getElementById('loadingOverlay');
+
+                this.steps = document.querySelectorAll('.step');
+
+                this.photosCount = document.getElementById('photosCount');
+                this.signaturesCount = document.getElementById('signaturesCount');
+                this.totalStudents = document.getElementById('totalStudents');
+                this.completedStudents = document.getElementById('completedStudents');
+                this.pendingStudents = document.getElementById('pendingStudents');
+                this.photoBadge = document.getElementById('photoBadge');
+                this.signatureBadge = document.getElementById('signatureBadge');
+                this.photoPreview = document.getElementById('photoPreview');
+                this.signaturePreview = document.getElementById('signaturePreview');
+
+                this.photoModal = document.getElementById('photoModal');
+                this.signatureModal = document.getElementById('signatureModal');
+                this.viewModal = document.getElementById('viewModal');
+
+                this.video = document.getElementById('video');
+                this.photoCanvas = document.getElementById('photoCanvas');
+                this.takePhotoBtn = document.getElementById('takePhotoBtn');
+                this.retakePhotoBtn = document.getElementById('retakePhotoBtn');
+                this.savePhotoBtn = document.getElementById('savePhotoBtn');
+
+                this.signatureCanvas = document.getElementById('signatureCanvas');
+                this.clearSignatureBtn = document.getElementById('clearSignatureBtn');
+                this.saveSignatureBtn = document.getElementById('saveSignatureBtn');
+
+                this.closeButtons = document.querySelectorAll('.modal-close');
+                this.backupBtn = document.getElementById('backupBtn');
+                this.backupStatus = document.getElementById('backupStatus');
+
+                // Camera control buttons
+                this.flashBtn = document.querySelector('.btn-flash');
+                this.gridBtn = document.querySelector('.btn-grid');
+                this.switchCameraBtn = document.querySelector('.btn-switch-camera');
+                this.zoomInBtn = document.querySelector('.btn-zoom-in');
+                this.zoomOutBtn = document.querySelector('.btn-zoom-out');
+                this.zoomControls = document.querySelector('.zoom-controls');
+                this.zoomLevelDisplay = document.querySelector('.zoom-level');
+                this.gridLines = document.querySelector('.grid-lines');
+
+                this.searchInput = null;
+                this.clearSearchBtn = null;
+                this.searchResults = null;
+                this.matchCount = null;
+                this.totalCount = null;
+            }
+
+            attachEventListeners() {
+                this.backupBtn?.addEventListener('click', () => this.downloadCaptures());
+
+                this.centerSelect?.addEventListener('change', () => this.onCenterChange());
+                this.skillSelect?.addEventListener('change', () => this.onSkillChange());
+                this.studentSelect?.addEventListener('change', () => this.onStudentChange());
+
+                document.getElementById('capturePhotoBtn')?.addEventListener('click', () => this.openPhotoModal());
+                document.getElementById('captureSignatureBtn')?.addEventListener('click', () => this.openSignatureModal());
+
+                this.takePhotoBtn?.addEventListener('click', () => this.takePhoto());
+                this.retakePhotoBtn?.addEventListener('click', () => this.retakePhoto());
+                this.savePhotoBtn?.addEventListener('click', () => this.savePhoto());
+
+                this.clearSignatureBtn?.addEventListener('click', () => this.clearSignature());
+                this.saveSignatureBtn?.addEventListener('click', () => this.saveSignature());
+
+                this.closeButtons.forEach(btn => btn.addEventListener('click', (e) => {
+                    const modal = e.target.closest('.modal');
+                    this.closeModal(modal);
+                }));
+
+                window.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('modal')) this.closeModal(e.target);
+                });
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden && this.currentStream) this.stopCamera();
+                });
+
+                window.addEventListener('beforeunload', () => this.cleanup());
+
+                window.addEventListener('resize', () => {
+                    if (this.enhancedSignature) this.enhancedSignature.resizeCanvas();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') this.closeAllModals();
+                    if (e.ctrlKey && e.key === 'f') {
+                        e.preventDefault();
+                        this.focusSearch();
+                    }
+                    if (e.key === 'c' && this.photoModal?.style.display === 'block') {
+                        e.preventDefault();
+                        this.switchCamera();
+                    }
+                });
+
+                // Camera control listeners
+                this.flashBtn?.addEventListener('click', () => this.toggleFlash());
+                this.gridBtn?.addEventListener('click', () => this.toggleGrid());
+                this.switchCameraBtn?.addEventListener('click', () => this.switchCamera());
+                this.zoomInBtn?.addEventListener('click', () => this.zoomIn());
+                this.zoomOutBtn?.addEventListener('click', () => this.zoomOut());
+            }
+
+            initializeApp() {
+                this.checkCameraSupport();
+                this.updateQuickStats();
+                this.loadCenters();
+                
+                setTimeout(() => {
+                    if (this.signatureCanvas) {
+                        this.enhancedSignature = new EnhancedSignaturePad('signatureCanvas');
+                    }
+                }, 100);
+            }
+
+            checkCameraSupport() {
+                if (!navigator.mediaDevices?.getUserMedia) {
+                    this.showToast('warning', 'Camera Not Supported', 'Your browser does not support camera access.');
+                }
+            }
+
+            loadCenters() {
+                // Mock centers are already in the select element
+                this.centerSelect.innerHTML = '<option value="">Choose a Center...</option>';
+                this.centerSelect.innerHTML += '<option value="1">Center Abuja North</option>';
+                this.centerSelect.innerHTML += '<option value="2">Center Lagos Tech</option>';
+                this.centerSelect.innerHTML += '<option value="3">Center Kano Skills</option>';
+            }
+
+            onCenterChange() {
+                const centerId = this.centerSelect.value;
+                this.updateProgress(1);
+                this.resetSkills();
+                this.resetStudents();
+                this.hideStudentInfo();
+                
+                if (centerId && this.mockData[centerId]) {
+                    this.populateSkills(this.mockData[centerId].skills);
+                }
+            }
+
+            populateSkills(skills) {
+                this.skillSelect.innerHTML = '<option value="">Select Skill...</option>';
+                this.skillSelect.disabled = false;
+                
+                skills.forEach(s => {
+                    const opt = new Option(s.name, s.id);
+                    this.skillSelect.appendChild(opt);
+                });
+            }
+
+            resetSkills() {
+                this.skillSelect.innerHTML = '<option value="">Select Center First</option>';
+                this.skillSelect.disabled = true;
+            }
+
+            onSkillChange() {
+                const skillId = this.skillSelect.value;
+                const centerId = this.centerSelect.value;
+                this.updateProgress(2);
+                this.resetStudents();
+                this.hideStudentInfo();
+                
+                if (skillId && centerId && this.mockData[centerId]) {
+                    this.populateStudents(this.mockData[centerId].students);
+                }
+            }
+
+            populateStudents(students) {
+                this.studentSelect.innerHTML = '<option value="">Select Student...</option>';
+                this.studentSelect.disabled = false;
+                
+                this.allStudents = students.map(s => ({
+                    id: s.id,
+                    applicant_name: s.name,
+                    tvet_code: s.tvet,
+                    admission_number: s.admission,
+                    photo_path: null,
+                    signature_path: null
+                }));
+                
+                students.forEach(s => {
+                    const opt = new Option(`${s.name} (${s.tvet})`, s.id);
+                    this.studentSelect.appendChild(opt);
+                });
+                
+                this.updateQuickStats();
+                this.updateProgress(3);
+                this.createSearchUI();
+            }
+
+            resetStudents() {
+                this.studentSelect.innerHTML = '<option value="">Select Skill First</option>';
+                this.studentSelect.disabled = true;
+                this.allStudents = [];
+                if (this.searchContainer) this.searchContainer.innerHTML = '';
+            }
+
+            onStudentChange() {
+                const studentId = this.studentSelect.value;
+                this.updateProgress(3);
+                this.hideStudentInfo();
+                
+                if (studentId) {
+                    const student = this.allStudents.find(s => s.id == studentId);
+                    if (student) {
+                        this.currentStudent = {
+                            ...student,
+                            center_name: this.centerSelect.options[this.centerSelect.selectedIndex].text,
+                            skill_name: this.skillSelect.options[this.skillSelect.selectedIndex].text
+                        };
+                        this.displayStudentInfo(this.currentStudent);
+                        this.updateCompletionBadges(this.currentStudent);
+                        this.captureCard.style.display = 'block';
+                        this.studentInfo.style.display = 'block';
+                        this.updateProgress(4);
+                    }
+                }
+            }
+
+            displayStudentInfo(student) {
+                this.studentDetails.innerHTML = `
+                    <div class="student-detail-item">
+                        <span class="student-detail-label">Name</span>
+                        <span class="student-detail-value">${student.applicant_name || 'N/A'}</span>
+                    </div>
+                    <div class="student-detail-item">
+                        <span class="student-detail-label">TVET Code</span>
+                        <span class="student-detail-value">${student.tvet_code || 'N/A'}</span>
+                    </div>
+                    <div class="student-detail-item">
+                        <span class="student-detail-label">Admission No.</span>
+                        <span class="student-detail-value">${student.admission_number || 'N/A'}</span>
+                    </div>
+                    <div class="student-detail-item">
+                        <span class="student-detail-label">Center</span>
+                        <span class="student-detail-value">${student.center_name || 'N/A'}</span>
+                    </div>
+                    <div class="student-detail-item">
+                        <span class="student-detail-label">Skill</span>
+                        <span class="student-detail-value">${student.skill_name || 'N/A'}</span>
+                    </div>
+                `;
+            }
+
+            updateCompletionBadges(student) {
+                const hasPhoto = !!student.photo_path;
+                const hasSignature = !!student.signature_path;
+
+                this.photoBadge.className = hasPhoto ? 'badge complete' : 'badge incomplete';
+                this.photoBadge.innerHTML = `<i class="fas fa-camera"></i> Photo`;
+
+                this.signatureBadge.className = hasSignature ? 'badge complete' : 'badge incomplete';
+                this.signatureBadge.innerHTML = `<i class="fas fa-signature"></i> Signature`;
+            }
+
+            hideStudentInfo() {
+                this.studentInfo.style.display = 'none';
+                this.captureCard.style.display = 'none';
+            }
+
+            updateProgress(step) {
+                this.steps.forEach((s, i) => s.classList.toggle('active', i + 1 === step));
+            }
+
+            updateQuickStats() {
+                const total = this.allStudents.length;
+                let completed = 0;
+                
+                this.allStudents.forEach(s => {
+                    if (s.photo_path && s.signature_path) completed++;
+                });
+                
+                this.totalStudents.textContent = total;
+                this.completedStudents.textContent = completed;
+                this.pendingStudents.textContent = total - completed;
+            }
+
+            // Camera Methods
+            async openPhotoModal() {
+                this.photoModal.style.display = 'block';
+                this.resetCameraState();
+                await this.startCamera();
+                await this.checkAvailableCameras();
+            }
+
+            async startCamera() {
+                this.stopCamera();
+                try {
+                    this.currentStream = await navigator.mediaDevices.getUserMedia({
+                        video: { 
+                            facingMode: this.isFrontCamera ? 'user' : 'environment',
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        }
+                    });
+                    this.video.srcObject = this.currentStream;
+                    await this.video.play();
+
+                    this.takePhotoBtn.style.display = 'block';
+                    this.retakePhotoBtn.style.display = 'none';
+                    this.savePhotoBtn.style.display = 'none';
+                    this.photoCanvas.style.display = 'none';
+                    this.video.style.display = 'block';
+                    
+                    this.checkZoomSupport();
+                    
+                } catch (err) {
+                    console.error('Camera error:', err);
+                    try {
+                        this.currentStream = await navigator.mediaDevices.getUserMedia({
+                            video: true
+                        });
+                        this.video.srcObject = this.currentStream;
+                        await this.video.play();
+                        
+                        this.takePhotoBtn.style.display = 'block';
+                        this.retakePhotoBtn.style.display = 'none';
+                        this.savePhotoBtn.style.display = 'none';
+                        this.photoCanvas.style.display = 'none';
+                        this.video.style.display = 'block';
+                    } catch (fallbackErr) {
+                        this.showToast('error', 'Camera Error', 'Could not access camera');
+                    }
+                }
+            }
+
+            async checkAvailableCameras() {
+                try {
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    this.availableCameras = devices.filter(device => device.kind === 'videoinput');
+                    
+                    if (this.switchCameraBtn) {
+                        if (this.availableCameras.length > 1) {
+                            this.switchCameraBtn.classList.add('enabled');
+                        } else {
+                            this.switchCameraBtn.classList.remove('enabled');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error checking cameras:', error);
+                }
+            }
+
+            checkZoomSupport() {
+                const track = this.currentStream?.getVideoTracks()[0];
+                const capabilities = track?.getCapabilities ? track.getCapabilities() : {};
+                
+                if (capabilities.zoom && this.zoomControls) {
+                    this.zoomControls.style.display = 'flex';
+                    this.maxZoom = capabilities.zoom.max || 4;
+                    this.minZoom = capabilities.zoom.min || 1;
+                } else if (this.zoomControls) {
+                    this.zoomControls.style.display = 'none';
+                }
+            }
+
+            toggleFlash() {
+                const track = this.currentStream?.getVideoTracks()[0];
+                const capabilities = track?.getCapabilities ? track.getCapabilities() : {};
+                
+                if (!capabilities.torch) {
+                    this.showToast('warning', 'Flash', 'Flash not supported');
+                    return;
+                }
+
+                this.flashMode = this.flashMode === 'off' ? 'torch' : 'off';
+                track.applyConstraints({ advanced: [{ torch: this.flashMode === 'torch' }] });
+                
+                this.flashBtn.innerHTML = this.flashMode === 'torch' ? 
+                    '<i class="fas fa-bolt" style="color: #FFD700;"></i>' : 
+                    '<i class="fas fa-bolt"></i>';
+                    
+                this.showToast('info', 'Flash', `Flash ${this.flashMode === 'torch' ? 'ON' : 'OFF'}`);
+            }
+
+            toggleGrid() {
+                this.gridVisible = !this.gridVisible;
+                if (this.gridLines) {
+                    if (this.gridVisible) {
+                        this.gridLines.classList.add('visible');
+                    } else {
+                        this.gridLines.classList.remove('visible');
+                    }
+                }
+                this.gridBtn.classList.toggle('active');
+                this.showToast('info', 'Grid', `Grid ${this.gridVisible ? 'ON' : 'OFF'}`);
+            }
+
+            async switchCamera() {
+                if (this.availableCameras.length < 2) {
+                    this.showToast('warning', 'Camera', 'Only one camera available');
+                    return;
+                }
+
+                try {
+                    this.showToast('info', 'Camera', 'Switching camera...');
+                    this.isFrontCamera = !this.isFrontCamera;
+                    await this.startCamera();
+                    this.showToast('success', 'Camera', `Switched to ${this.isFrontCamera ? 'front' : 'rear'} camera`);
+                } catch (error) {
+                    console.error('Camera switch failed:', error);
+                    this.isFrontCamera = !this.isFrontCamera;
+                    this.showToast('error', 'Camera', 'Failed to switch camera');
+                }
+            }
+
+            zoomIn() {
+                if (this.zoomLevel < this.maxZoom) {
+                    this.zoomLevel = Math.min(this.zoomLevel + 0.5, this.maxZoom);
+                    this.applyZoom();
+                    this.updateZoomDisplay();
+                }
+            }
+
+            zoomOut() {
+                if (this.zoomLevel > this.minZoom) {
+                    this.zoomLevel = Math.max(this.zoomLevel - 0.5, this.minZoom);
+                    this.applyZoom();
+                    this.updateZoomDisplay();
+                }
+            }
+
+            applyZoom() {
+                const track = this.currentStream?.getVideoTracks()[0];
+                const capabilities = track?.getCapabilities ? track.getCapabilities() : {};
+                
+                if (capabilities.zoom) {
+                    track.applyConstraints({
+                        advanced: [{ zoom: this.zoomLevel }]
+                    });
+                } else {
+                    this.video.style.transform = `scale(${this.zoomLevel})`;
+                }
+            }
+
+            updateZoomDisplay() {
+                if (this.zoomLevelDisplay) {
+                    this.zoomLevelDisplay.textContent = `${this.zoomLevel.toFixed(1)}x`;
+                }
+            }
+
+            takePhoto() {
+                const ctx = this.photoCanvas.getContext('2d');
+                this.photoCanvas.width = this.video.videoWidth;
+                this.photoCanvas.height = this.video.videoHeight;
+                ctx.drawImage(this.video, 0, 0);
+                this.photoData = this.photoCanvas.toDataURL('image/jpeg', 0.9);
+
+                this.video.style.display = 'none';
+                this.photoCanvas.style.display = 'block';
+                this.takePhotoBtn.style.display = 'none';
+                this.retakePhotoBtn.style.display = 'block';
+                this.savePhotoBtn.style.display = 'block';
+            }
+
+            retakePhoto() {
+                this.photoData = null;
+                this.video.style.display = 'block';
+                this.photoCanvas.style.display = 'none';
+                this.takePhotoBtn.style.display = 'block';
+                this.retakePhotoBtn.style.display = 'none';
+                this.savePhotoBtn.style.display = 'none';
+                if (!this.currentStream?.active) this.startCamera();
+            }
+
+            resetCameraState() {
+                this.photoData = null;
+                this.video.style.display = 'block';
+                this.photoCanvas.style.display = 'none';
+                this.takePhotoBtn.style.display = 'block';
+                this.retakePhotoBtn.style.display = 'none';
+                this.savePhotoBtn.style.display = 'none';
+                const ctx = this.photoCanvas.getContext('2d');
+                ctx.clearRect(0, 0, this.photoCanvas.width, this.photoCanvas.height);
+            }
+
+            savePhoto() {
+                if (this.isProcessing || !this.photoData || !this.currentStudent) return;
+                
+                this.isProcessing = true;
+                this.showGlobalLoading();
+                
+                setTimeout(() => {
+                    this.photosCount.textContent = (parseInt(this.photosCount.textContent) || 0) + 1;
+                    this.currentStudent.photo_path = 'photo_captured.jpg';
+                    this.photoPreview.src = this.photoData;
+                    this.photoPreview.classList.remove('hidden');
+                    this.updateCompletionBadges(this.currentStudent);
+                    this.updateQuickStats();
+
+                    this.showToast('success', 'Photo Saved', 'Photo saved successfully!');
+                    this.closeModal(this.photoModal);
+                    
+                    this.isProcessing = false;
+                    this.hideGlobalLoading();
+                }, 500);
+            }
+
+            // Signature Methods
+            openSignatureModal() {
+                this.signatureModal.style.display = 'block';
+                setTimeout(() => {
+                    if (!this.enhancedSignature) {
+                        this.enhancedSignature = new EnhancedSignaturePad('signatureCanvas');
+                    } else {
+                        this.enhancedSignature.resizeCanvas();
+                    }
+                }, 100);
+            }
+
+            clearSignature() {
+                if (this.enhancedSignature) {
+                    this.enhancedSignature.clear();
+                } else {
+                    const ctx = this.signatureCanvas.getContext('2d');
+                    ctx.clearRect(0, 0, this.signatureCanvas.width, this.signatureCanvas.height);
+                }
+                this.signatureData = null;
+            }
+
+            saveSignature() {
+                if (this.isProcessing || !this.currentStudent) return;
+                
+                const isEmpty = this.enhancedSignature ? 
+                    this.enhancedSignature.isEmpty() : 
+                    this.isSignatureEmpty();
+                
+                if (isEmpty) {
+                    this.showToast('warning', 'Empty Signature', 'Please provide a signature.');
+                    return;
+                }
+
+                this.signatureData = this.enhancedSignature ? 
+                    this.enhancedSignature.getSignatureData() : 
+                    this.signatureCanvas.toDataURL('image/png');
+
+                this.isProcessing = true;
+                this.showGlobalLoading();
+                
+                setTimeout(() => {
+                    this.signaturesCount.textContent = (parseInt(this.signaturesCount.textContent) || 0) + 1;
+                    this.currentStudent.signature_path = 'signature_captured.png';
+                    this.signaturePreview.src = this.signatureData;
+                    this.signaturePreview.classList.remove('hidden');
+                    this.updateCompletionBadges(this.currentStudent);
+                    this.updateQuickStats();
+
+                    this.showToast('success', 'Signature Saved', 'Signature saved successfully!');
+                    this.closeModal(this.signatureModal);
+                    
+                    this.isProcessing = false;
+                    this.hideGlobalLoading();
+                }, 500);
+            }
+
+            isSignatureEmpty() {
+                const canvas = this.signatureCanvas;
+                const ctx = canvas.getContext('2d');
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                
+                for (let i = 0; i < data.length; i += 4) {
+                    if (data[i] < 250) return false;
+                }
+                return true;
+            }
+
+            // Search Methods
+            createSearchUI() {
+                if (!this.searchContainer) return;
+                
+                this.searchContainer.innerHTML = `
+                    <div class="student-search-container">
+                        <div class="search-header">
+                            <h3><i class="fas fa-search"></i> Search Students</h3>
+                            <span class="search-help">(Ctrl+F to focus)</span>
+                        </div>
+                        <div class="search-input-group">
+                            <div class="search-input-wrapper">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" id="studentSearch" class="student-search-input" 
+                                       placeholder="Search by name, TVET code, or admission number..." 
+                                       autocomplete="off">
+                                <button type="button" class="clear-search-btn" style="display: none;">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="search-results" style="display: none;"></div>
+                        </div>
+                        <div class="search-stats">
+                            <span class="search-match-count">Showing <span class="match-count">0</span> of <span class="total-count">0</span> students</span>
+                        </div>
+                    </div>
+                `;
+
+                this.searchInput = this.searchContainer.querySelector('.student-search-input');
+                this.clearSearchBtn = this.searchContainer.querySelector('.clear-search-btn');
+                this.searchResults = this.searchContainer.querySelector('.search-results');
+                this.matchCount = this.searchContainer.querySelector('.match-count');
+                this.totalCount = this.searchContainer.querySelector('.total-count');
+
+                this.attachSearchEventListeners();
+            }
+
+            attachSearchEventListeners() {
+                if (!this.searchInput) return;
+
+                let searchTimeout;
+                this.searchInput.addEventListener('input', (e) => {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        this.performSearch(e.target.value.trim());
+                    }, 300);
+                });
+
+                this.clearSearchBtn.addEventListener('click', () => {
+                    this.clearSearch();
+                });
+
+                this.searchInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        this.clearSearch();
+                    } else if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        this.focusFirstSearchResult();
+                    }
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!this.searchContainer?.contains(e.target)) {
+                        this.hideSearchResults();
+                    }
+                });
+            }
+
+            performSearch(query) {
+                if (!query) {
+                    this.clearSearch();
+                    return;
+                }
+
+                this.clearSearchBtn.style.display = query ? 'block' : 'none';
+                this.filteredStudents = this.allStudents.filter(student => 
+                    this.studentMatchesSearch(student, query)
+                );
+
+                this.displaySearchResults(this.filteredStudents, query);
+                this.updateSearchStats();
+            }
+
+            studentMatchesSearch(student, query) {
+                if (!student) return false;
+
+                const searchTerm = query.toLowerCase();
+                const name = (student.applicant_name || '').toLowerCase();
+                const tvetCode = (student.tvet_code || '').toLowerCase();
+                const admissionNumber = (student.admission_number || '').toLowerCase();
+
+                return name.includes(searchTerm) ||
+                       tvetCode.includes(searchTerm) ||
+                       admissionNumber.includes(searchTerm);
+            }
+
+            displaySearchResults(students, query) {
+                if (!this.searchResults) return;
+
+                if (students.length === 0) {
+                    this.searchResults.innerHTML = `
+                        <div class="search-no-results">
+                            <i class="fas fa-search"></i>
+                            <div>No students found for "<strong>${this.escapeHtml(query)}</strong>"</div>
+                            <div class="search-suggestion">Try searching by name, TVET code, or admission number</div>
+                        </div>
+                    `;
+                } else {
+                    this.searchResults.innerHTML = students.map(student => `
+                        <div class="search-result-item" data-student-id="${student.id}">
+                            <div class="student-search-info">
+                                <div class="student-search-name">${this.escapeHtml(student.applicant_name)}</div>
+                                <div class="student-search-details">
+                                    ${student.tvet_code ? `<span class="student-code">TVET: ${this.escapeHtml(student.tvet_code)}</span>` : ''}
+                                    ${student.admission_number ? `<span class="student-admission">Adm: ${this.escapeHtml(student.admission_number)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="student-search-status">
+                                ${student.photo_path ? '<i class="fas fa-camera status-complete" title="Photo Captured"></i>' : '<i class="fas fa-camera status-pending" title="Photo Pending"></i>'}
+                                ${student.signature_path ? '<i class="fas fa-signature status-complete" title="Signature Captured"></i>' : '<i class="fas fa-signature status-pending" title="Signature Pending"></i>'}
+                            </div>
+                        </div>
+                    `).join('');
+
+                    this.searchResults.querySelectorAll('.search-result-item').forEach(item => {
+                        item.addEventListener('click', () => {
+                            const studentId = item.dataset.studentId;
+                            this.selectStudentFromSearch(studentId);
+                        });
+                    });
+                }
+
+                this.showSearchResults();
+            }
+
+            selectStudentFromSearch(studentId) {
+                this.studentSelect.value = studentId;
+                this.studentSelect.dispatchEvent(new Event('change'));
+                this.clearSearch();
+                this.showToast('success', 'Student Selected', 'Student loaded from search results');
+            }
+
+            showSearchResults() {
+                if (this.searchResults) {
+                    this.searchResults.style.display = 'block';
+                }
+            }
+
+            hideSearchResults() {
+                if (this.searchResults) {
+                    this.searchResults.style.display = 'none';
+                }
+            }
+
+            clearSearch() {
+                if (this.searchInput) {
+                    this.searchInput.value = '';
+                    this.searchInput.focus();
+                }
+                this.clearSearchBtn.style.display = 'none';
+                this.hideSearchResults();
+                this.updateSearchStats();
+            }
+
+            updateSearchStats() {
+                if (this.matchCount && this.totalCount) {
+                    const total = this.allStudents.length;
+                    const showing = this.searchInput?.value ? this.filteredStudents.length : total;
+                    
+                    this.matchCount.textContent = showing;
+                    this.totalCount.textContent = total;
+                }
+            }
+
+            focusSearch() {
+                if (this.searchInput) {
+                    this.searchInput.focus();
+                    this.searchInput.select();
+                }
+            }
+
+            focusFirstSearchResult() {
+                const firstResult = this.searchResults?.querySelector('.search-result-item');
+                if (firstResult) {
+                    firstResult.focus();
+                }
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Backup/Download
+            downloadCaptures() {
+                if (!this.photoData && !this.signatureData) {
+                    this.showToast('info', 'No Captures', 'No photos or signatures to download');
+                    return;
+                }
+
+                let downloaded = 0;
+
+                if (this.photoData) {
+                    const a = document.createElement('a');
+                    a.href = this.photoData;
+                    a.download = `student_photo_${Date.now()}.jpg`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    downloaded++;
+                }
+
+                if (this.signatureData) {
+                    const a = document.createElement('a');
+                    a.href = this.signatureData;
+                    a.download = `student_signature_${Date.now()}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    downloaded++;
+                }
+
+                this.backupStatus.textContent = `Downloaded ${downloaded} file(s)`;
+                this.backupStatus.style.color = '#27ae60';
+                setTimeout(() => this.backupStatus.textContent = '', 3000);
+                
+                this.showToast('success', 'Download', `Downloaded ${downloaded} file(s)`);
+            }
+
+            // Modal Methods
+            closeAllModals() {
+                [this.photoModal, this.signatureModal, this.viewModal].forEach(m => this.closeModal(m));
+            }
+
+            closeModal(modal) {
+                if (!modal) return;
+                modal.style.display = 'none';
+                if (modal === this.photoModal) {
+                    this.stopCamera();
+                    this.resetCameraState();
+                    this.isFrontCamera = false;
+                }
+                if (modal === this.signatureModal && this.enhancedSignature) {
+                    this.enhancedSignature.clear();
+                }
+            }
+
+            stopCamera() {
+                if (this.currentStream) {
+                    this.currentStream.getTracks().forEach(t => t.stop());
+                    this.currentStream = null;
+                }
+            }
+
+            cleanup() {
+                this.stopCamera();
+            }
+
+            // UI Helpers
+            showToast(type, title, message) {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    <div class="toast-content">
+                        <div class="toast-title">${title}</div>
+                        <div class="toast-message">${message}</div>
+                    </div>
+                    <button class="toast-close">&times;</button>
+                `;
+                container.appendChild(toast);
+                
+                toast.querySelector('.toast-close').onclick = () => toast.remove();
+                
+                setTimeout(() => toast.remove(), 5000);
+            }
+
+            showGlobalLoading() {
+                if (this.loadingOverlay) this.loadingOverlay.style.display = 'flex';
+            }
+
+            hideGlobalLoading() {
+                if (this.loadingOverlay) this.loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            window.app = new StudentCaptureApp();
+        });
+    </script>
+</body>
+</html>
